@@ -61,6 +61,15 @@ button.nm{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;color:inhe
 .set.gs{grid-template-columns:minmax(0,1.4fr) 1fr auto 1fr auto auto}.set.gs .sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .tabs .tab{font-size:19px;padding:10px 2px}
 .exres{max-height:300px;overflow:auto;border:1.5px solid var(--ln);border-radius:8px;background:var(--sf)}.exb{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ln);padding:11px 12px;font:500 16px Barlow,sans-serif;cursor:pointer}.exb:hover{background:var(--bg)}.exb:focus-visible{outline:3px solid var(--acd);outline-offset:-3px}
+.gset{margin:16px 0 4px;font:700 22px "Barlow Condensed",sans-serif;color:var(--ink);border-bottom:2px solid var(--acd);padding-bottom:2px}
+.gx{padding:8px 0 10px;border-top:1px solid var(--ln)}
+.gname{font:700 22px/1.15 "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:6px}
+.gcells{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+.mc{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--mut);min-width:0}
+.mc b{font:600 16px Barlow,sans-serif;color:var(--ink);min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--bg);border-radius:8px;border:1.5px dashed var(--ln);padding:0 4px}
+.gx .ok{min-height:44px}
+.gx.done .ok{background:var(--ok);border-color:var(--ok);color:var(--okx)}
+.gx.done .gname{color:var(--ok)}
 .card.cmp{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}.ck{color:var(--ok);font-weight:700}.badge{background:var(--ac);color:var(--acx);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-left:6px}textarea.in.note{margin-top:4px;min-height:52px;resize:vertical;font:15px/1.35 Barlow,system-ui,sans-serif;border-color:var(--acd)}.nl{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--ink)}.nl textarea{font-weight:400}.tn{margin-top:10px;padding:10px 12px;border-left:4px solid var(--acd);background:var(--bg);border-radius:6px}.tn p{margin:4px 0 0;white-space:pre-wrap}
 @media(prefers-reduced-motion:no-preference){.btn,.chip,.ok{transition:background .15s}}
 @media(min-width:1000px){
@@ -139,7 +148,7 @@ const allItems=d=>d.blocks.flatMap(b=>b.items.flatMap(it=>it.type?it.ex.map((e,j
 function bstat(b){let t=0,n=0;const c=(k,p)=>{const s=ui.sess[k];t+=s?s.length:p;n+=s?s.filter(x=>x.done).length:0};b.items.forEach(it=>it.type?it.ex.forEach((e,j)=>c(it.id+'_'+j,e.sets||it.rounds)):c(it.id,it.sets));return[n,t]}
 function vBlocks(d){
   let h='';
-  d.blocks.forEach(b=>{const[n,t]=bstat(b),ne=b.items.reduce((a,it)=>a+(it.type?it.ex.length:1),0);h+=`<section class="card${t&&n===t?' cmp':''}"><div class="ch"><div><h3>${t&&n===t?'<span class="ck" aria-hidden="true">✓</span> ':''}${esc(b.name)}</h3><p class="m">${ne} ${ne===1?'esercizio':'esercizi'}, serie fatte ${n} su ${t}${t&&n===t?', completato':''}</p></div><button class="btn sm" data-a="blk" data-id="${b.id}">Apri</button></div>`+(ui.edit?`<div class="row"><label class="lb">Nome del blocco<input class="in" data-in="bname" data-id="${b.id}" value="${esc(b.name)}"></label><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="delblk" data-id="${b.id}">${ui.cf==='delblk:'+b.id?'Conferma':'Elimina'}</button></div>`:'')+'</section>'});
+  d.blocks.forEach(b=>{const[n,t]=bstat(b),ne=b.items.reduce((a,it)=>a+(it.type?it.ex.length:1),0);h+=`<section class="card${t&&n===t?' cmp':''}"><div class="ch"><div><h3>${t&&n===t?'<span class="ck" aria-hidden="true">✓</span> ':''}${esc(b.name)}</h3><p class="m">${ne} ${ne===1?'esercizio':'esercizi'}, set fatti ${n} su ${t}${t&&n===t?', completato':''}</p></div><button class="btn sm" data-a="blk" data-id="${b.id}">Apri</button></div>`+(ui.edit?`<div class="row"><label class="lb">Nome del blocco<input class="in" data-in="bname" data-id="${b.id}" value="${esc(b.name)}"></label><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="delblk" data-id="${b.id}">${ui.cf==='delblk:'+b.id?'Conferma':'Elimina'}</button></div>`:'')+'</section>'});
   if(ui.edit)h+=`<div class="row"><label class="lb">Nuovo blocco<select class="in" id="nb">${['Warm up','Power','Strength','Conditioning','Mobilità','Altro'].map(x=>`<option>${x}</option>`).join('')}</select></label><button class="btn" data-a="addblk">Aggiungi blocco</button></div>`;
   else if(d.blocks.length)h+='<button class="btn big" data-a="savew">Salva allenamento</button>';
   else h+='<p class="empty">Questo giorno non ha blocchi. Tocca Modifica programma per aggiungerli.</p>';
@@ -151,16 +160,17 @@ function vGroup(it,i){
   if(exs.some(x=>x&&x.id===ui.vid))h+=vid(exs.find(x=>x&&x.id===ui.vid));
   it.ex.forEach((e,j)=>{const k=it.id+'_'+j,l=exs[j]&&lastLog(exs[j].id);if(!ui.sess[k])ui.sess[k]=Array.from({length:e.sets||it.rounds},()=>({kg:l?l.sets[0].kg:'',reps:e.reps,done:false}))});
   if(ui.edit){
-    h+=`<div class="row"><label class="lb">Pausa tra i giri<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${exOpts(e.ex)}</select><label class="lb">Serie<input class="in n" type="number" min="1" max="12" data-in="gsets" data-i="${i}" data-j="${j}" value="${e.sets||it.rounds}"></label><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
+    h+=`<div class="row"><label class="lb">Pausa di gruppo (se non indicata per ogni esercizio)<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${exOpts(e.ex)}</select><label class="lb">Set<input class="in n" type="number" min="1" max="12" data-in="gsets" data-i="${i}" data-j="${j}" value="${e.sets||it.rounds}"></label><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="lb">Pausa<input class="in" data-in="grest" data-i="${i}" data-j="${j}" value="${esc(e.rest||'')}" placeholder="come il gruppo"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
   }else{
-    it.ex.forEach((e,j)=>{h+=noteField(it.id+'_'+j,'Le tue note: '+(exs[j]||{}).name)});
-    const mr=Math.max(...it.ex.map((e,j)=>ui.sess[it.id+'_'+j].length));for(let r=0;r<mr;r++){
-      h+=`<p class="m" style="margin:10px 0 0"><strong>Giro ${r+1}</strong></p>`;
-      it.ex.forEach((e,j)=>{const k=it.id+'_'+j,s=ui.sess[k][r];if(!s)return;h+=`<div class="set gs${s.done?' done':''}"><span class="sn">${exs[j]&&exs[j].video?`<button class="nm" data-a="vid" data-id="${exs[j].id}">${nm(j)}</button>`:nm(j)}</span><input class="in n" inputmode="decimal" data-in="kg" data-k="${k}" data-j="${r}" value="${esc(s.kg)}" aria-label="Chili, ${nm(j)}, giro ${r+1}"><span>kg</span><input class="in n" data-in="rp" data-k="${k}" data-j="${r}" value="${esc(s.reps)}" aria-label="Ripetizioni, ${nm(j)}, giro ${r+1}"><span>rip</span><button class="ok" data-a="done" data-k="${k}" data-j="${r}" aria-pressed="${s.done}">${s.done?'Fatta':'Segna'}</button></div>`});
+    h+=it.ex.map((e,j)=>tnBox(e.tn,(exs[j]||{}).name)).join('');
+    const mr=Math.max(...it.ex.map((e,j)=>ui.sess[it.id+'_'+j].length));
+    for(let r=0;r<mr;r++){
+      h+=`<p class="gset">Set ${r+1}</p>`;
+      it.ex.forEach((e,j)=>{const k=it.id+'_'+j,s=ui.sess[k][r];if(!s)return;
+        h+=`<div class="gx${s.done?' done':''}"><div class="gname">${exs[j]&&exs[j].video?`<button class="nm" data-a="vid" data-id="${exs[j].id}">${nm(j)}</button>`:nm(j)}</div><div class="gcells"><label class="mc"><span>kg</span><input class="in n" inputmode="decimal" data-in="kg" data-k="${k}" data-j="${r}" value="${esc(s.kg)}" aria-label="Chili, ${nm(j)}, set ${r+1}"></label><label class="mc"><span>rip</span><input class="in n" data-in="rp" data-k="${k}" data-j="${r}" value="${esc(s.reps)}" aria-label="Ripetizioni, ${nm(j)}, set ${r+1}"></label><div class="mc"><span>pausa</span><b>${esc(e.rest||it.rest||'–')}</b></div><button class="ok" data-a="done" data-k="${k}" data-j="${r}" aria-pressed="${s.done}">${s.done?'Fatta':'Segna'}</button></div></div>`});
     }
-    h+='<div class="row">'+it.ex.map((e,j)=>{const k=it.id+'_'+j;return `<button class="btn ghost sm" data-a="addset" data-k="${k}">+ Serie: ${nm(j)}</button>`+(ui.sess[k].length>1?`<button class="btn ghost sm" data-a="rmset" data-k="${k}">Togli serie: ${nm(j)}</button>`:'')}).join('')+'</div>';
-    it.ex.forEach((e,j)=>{h+=tnBox(e.tn,(exs[j]||{}).name)});
-    
+    h+=`<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-a="addgset" data-i="${i}">+ Aggiungi set</button></div>`;
+    h+=it.ex.map((e,j)=>noteField(it.id+'_'+j,'Le tue note: '+(exs[j]||{}).name)).join('');
   }
   return h+'</section>';
 }
@@ -214,19 +224,19 @@ function vBlockPage(){
     if(ui.pick===k)h+=`<div class="row"><label class="lb">Sostituisci solo per questo allenamento<select class="in" id="sw">${exSorted('').filter(e=>e.id!==ex.id).map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.group)})</option>`).join('')}</select></label><button class="btn sm" data-a="doswap" data-k="${k}">Sostituisci</button>${ui.swap[k]?`<button class="btn ghost sm" data-a="unswap" data-k="${k}">Ripristina</button>`:''}</div>`;
     if(ui.edit){
       h+=`<div class="row"><label class="lb">Esercizio<select class="in" data-in="repl" data-i="${i}">${exOpts(it.ex)}</select></label><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button></div>`;
-      h+=`<div class="row"><label class="lb">Serie<input class="in n" type="number" min="1" max="12" data-in="sets" data-i="${i}" value="${it.sets}"></label><label class="lb">Ripetizioni<input class="in" data-in="reps" data-i="${i}" value="${esc(it.reps)}" placeholder="es. 8, 30 sec"></label><label class="lb">Pausa<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label><label class="lb" style="flex:none;flex-direction:row;align-items:center;gap:6px;min-width:0"><input type="checkbox" data-in="chk" data-id="${it.id}"${ui.chk[it.id]?' checked':''}>Unisci</label><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
+      h+=`<div class="row"><label class="lb">Set<input class="in n" type="number" min="1" max="12" data-in="sets" data-i="${i}" value="${it.sets}"></label><label class="lb">Ripetizioni<input class="in" data-in="reps" data-i="${i}" value="${esc(it.reps)}" placeholder="es. 8, 30 sec"></label><label class="lb">Pausa<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label><label class="lb" style="flex:none;flex-direction:row;align-items:center;gap:6px;min-width:0"><input type="checkbox" data-in="chk" data-id="${it.id}"${ui.chk[it.id]?' checked':''}>Unisci</label><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
       h+=`<label class="nl">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}">${esc(it.tn||'')}</textarea></label>`+cnBox(it.id);
     }else{
       h+=noteField(k,'Le tue note su questo esercizio');
-      ui.sess[k].forEach((s,j)=>{h+=`<div class="set${s.done?' done':''}"><span class="sn">Serie ${j+1}</span><input class="in n" inputmode="decimal" data-in="kg" data-k="${k}" data-j="${j}" value="${esc(s.kg)}" aria-label="Chili, serie ${j+1}"><span>kg</span><input class="in n" data-in="rp" data-k="${k}" data-j="${j}" value="${esc(s.reps)}" aria-label="Ripetizioni, serie ${j+1}"><span>rip</span><button class="ok" data-a="done" data-k="${k}" data-j="${j}" aria-pressed="${s.done}">${s.done?'Fatta':'Segna'}</button></div>`});
-      h+=`<div class="row"><button class="btn ghost sm" data-a="addset" data-k="${k}">+ Aggiungi serie</button>${ui.sess[k].length>1?`<button class="btn ghost sm" data-a="rmset" data-k="${k}">Togli l’ultima</button>`:''}</div>`;
+      ui.sess[k].forEach((s,j)=>{h+=`<div class="set${s.done?' done':''}"><span class="sn">Set ${j+1}</span><input class="in n" inputmode="decimal" data-in="kg" data-k="${k}" data-j="${j}" value="${esc(s.kg)}" aria-label="Chili, serie ${j+1}"><span>kg</span><input class="in n" data-in="rp" data-k="${k}" data-j="${j}" value="${esc(s.reps)}" aria-label="Ripetizioni, serie ${j+1}"><span>rip</span><button class="ok" data-a="done" data-k="${k}" data-j="${j}" aria-pressed="${s.done}">${s.done?'Fatta':'Segna'}</button></div>`});
+      h+=`<div class="row"><button class="btn ghost sm" data-a="addset" data-k="${k}">+ Aggiungi set</button>${ui.sess[k].length>1?`<button class="btn ghost sm" data-a="rmset" data-k="${k}">Togli l’ultimo set</button>`:''}</div>`;
       h+=tnBox(it.tn);
     }
     h+='</section>';
   });
   if(ui.edit){
     h+=`<div class="row" style="flex-direction:column;align-items:stretch"><label class="lb" style="flex-basis:100%">Aggiungi esercizio: cerca per nome o gruppo muscolare<input class="in" id="exq" data-in="exq" autocomplete="off" placeholder="Es. squat, spalle, panca…" value="${esc(ui.exq||'')}"></label><div id="exres">${exResults()}</div></div>`+(B.items.filter(x=>!x.type).length>1?`<p class="m">Per unire degli esercizi spunta “Unisci” sugli esercizi che vuoi collegare, poi scegli il tipo di gruppo.</p><div class="row"><button class="btn ghost sm" data-a="mkgrp" data-t="superset">Superset</button><button class="btn ghost sm" data-a="mkgrp" data-t="triset">Triset</button><button class="btn ghost sm" data-a="mkgrp" data-t="circuito">Circuito</button></div>`:'');
-  }else if(B.items.length){const bs=verOf(d,ui.week||1).blocks,ix=bs.findIndex(x=>x.id===B.id),nx=bs.slice(ix+1).find(x=>x.items.length);h+=nx?`<button class="btn big" data-a="nextblk" data-id="${nx.id}">Blocco successivo: ${esc(nx.name)}</button>`:'<button class="btn big" data-a="finish">Fine allenamento</button>';h+='<button class="btn ghost" style="width:100%;margin-top:8px" data-a="back">Torna al giorno</button>'}
+  }else if(B.items.length){const bs=verOf(d,ui.week||1).blocks,ix=bs.findIndex(x=>x.id===B.id),nx=bs.slice(ix+1).find(x=>x.items.length);h+=nx?`<button class="btn big" data-a="nextblk" data-id="${nx.id}">Blocco successivo: ${esc(nx.name)}</button>`:'<button class="btn big" data-a="finish">Fine allenamento</button>';h+='<button class="btn ghost" style="width:100%;margin-top:8px" data-a="back">Torna al giorno</button>';h+='<p class="m" style="text-align:center;margin-top:10px">Puoi anche scorrere di lato per tornare al blocco precedente.</p>'}
   else h+='<p class="empty">Questo blocco è vuoto. Tocca Modifica programma per aggiungere esercizi.</p>';
   return h;
 }
@@ -242,8 +252,8 @@ function vProg(){
   const chart=`<svg class="ch2" viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del massimale stimato"><polyline fill="none" stroke="var(--acd)" stroke-width="3" stroke-linejoin="round" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="var(--acd)"/>`).join('')}</svg>`;
   const best=pts.length?Math.round(mx*10)/10:0;
   return `<label class="lb">Esercizio<select class="in" data-in="pex">${ids.map(id=>`<option value="${id}"${id===ui.pex?' selected':''}>${esc(exOf(id).name)}</option>`).join('')}</select></label>
-  <section class="card" style="margin-top:12px"><h3>${pts.length?'Massimale stimato: '+best+' kg':'Andamento'}</h3><p class="m">Calcolato dalla migliore serie di ogni allenamento (formula di Epley).</p>${pts.length?chart:'<p class="m">Qui le ripetizioni non sono numeriche, quindi non posso stimare il massimale.</p>'}</section>
-  <section class="card"><table><tr><th>Data</th><th>Serie (kg × rip)</th></tr>${L.slice(-8).reverse().map(l=>`<tr><td>${fd(l.date)}</td><td>${esc(l.sets.map(s=>s.kg+'×'+s.reps).join(', '))}</td></tr>`).join('')}</table></section>`;
+  <section class="card" style="margin-top:12px"><h3>${pts.length?'Massimale stimato: '+best+' kg':'Andamento'}</h3><p class="m">Calcolato dal migliore set di ogni allenamento (formula di Epley).</p>${pts.length?chart:'<p class="m">Qui le ripetizioni non sono numeriche, quindi non posso stimare il massimale.</p>'}</section>
+  <section class="card"><table><tr><th>Data</th><th>Set (kg × rip)</th></tr>${L.slice(-8).reverse().map(l=>`<tr><td>${fd(l.date)}</td><td>${esc(l.sets.map(s=>s.kg+'×'+s.reps).join(', '))}</td></tr>`).join('')}</table></section>`;
 }
 
 const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -305,6 +315,8 @@ function act(d){
     case'actphase':{const t=S.plan.find(p=>p.id===d.id),on=!t.active;S.plan.forEach(p=>p.active=false);t.active=on;save();break}
     case'mvphase':{const a=S.plan,i=a.findIndex(p=>p.id===d.id),j=i+ +d.d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];save()}break}
     case'exedit':ui.exedit=ui.exedit===d.id?null:d.id;break;
+    case'addgset':{const g=curBlk().items[+d.i];g.ex.forEach((e,j)=>{const q=ui.sess[g.id+'_'+j],l=q[q.length-1];q.push({kg:l.kg,reps:l.reps,done:false})});break}
+    case'prevblk':{const d0=curDay();if(!d0)break;const bs=verOf(d0,ui.week||1).blocks.filter(x=>x.items.length),ix=bs.findIndex(x=>x.id===ui.blk);ui.blk=ix>0?bs[ix-1].id:null;queueMicrotask(()=>window.scrollTo(0,0));break}
     case'revert':{if(day&&day.wv){delete day.wv[ui.week||1];ui.sess={};save()}break}
     case'print':doPrint(d.s,d.o);return;
     case'cpphase':{copyPhase(d.id,$('#cp_'+d.id).value);return}
@@ -350,7 +362,7 @@ function act(d){
     case'savew':{
       const date=new Date().toISOString().slice(0,10);let n=0;const ents=[];
       allItems(verOf(day,ui.week||1)).forEach(({k,ex:exid})=>{const ss=(ui.sess[k]||[]).filter(s=>s.done).map(s=>({kg:+String(s.kg).replace(',','.')||0,reps:String(s.reps==null?'':s.reps).trim()}));if(ss.length){ents.push({ex:ui.swap[k]||exid,sets:ss,note:S.notes[k]||''});n++;delete ui.sess[k];delete ui.swap[k]}});
-      ui.msg=n?'Allenamento salvato':'Segna almeno una serie come fatta';if(n)addDoc(collection(fs,'sessions'),{uid:me.u.uid,name:me.name,date,day:day.name,dayId:day.id,phaseId:curPhase().id,week:ui.week||1,phase:curPhase().name,entries:ents,at:Date.now()}).catch(()=>{ui.msg='Non riesco a salvare l’allenamento';render()});break}
+      ui.msg=n?'Allenamento salvato':'Segna almeno un set come fatto';if(n)addDoc(collection(fs,'sessions'),{uid:me.u.uid,name:me.name,date,day:day.name,dayId:day.id,phaseId:curPhase().id,week:ui.week||1,phase:curPhase().name,entries:ents,at:Date.now()}).catch(()=>{ui.msg='Non riesco a salvare l’allenamento';render()});break}
     case'addex':{
       const name=$('#xn').value.trim(),v=$('#xv').value.trim();
       if(!name){ui.msg='Scrivi il nome dell’esercizio';break}
@@ -378,6 +390,9 @@ function act(d){
 }
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset)});
+let tx=0,ty=0,tt=0,tk=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();tk=!!(me.u&&ui.tab==='w'&&ui.blk&&!ui.edit&&!ui.vid&&e.touches.length===1&&!e.target.closest('input,textarea,select,table,.days,.exres'))},{passive:true});
+document.addEventListener('touchend',e=>{if(!tk)return;tk=false;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>110&&Math.abs(dy)<50&&Date.now()-tt<600)act({a:'prevblk'})},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.vid){ui.vid=null;render()}});
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;if(!d.in)return;const day=curDay();
@@ -391,6 +406,7 @@ document.addEventListener('input',e=>{
   else if(d.in==='repl'){const it=curBlk(1).items[+d.i];it.ex=t.value;delete ui.sess[it.id];delete ui.swap[it.id];save()}
   else if(d.in==='grepl'){const g=curBlk(1).items[+d.i];g.ex[+d.j].ex=t.value;delete ui.sess[g.id+'_'+d.j];save()}
   else if(d.in==='note'){S.notes[d.k]=t.value;save()}
+  else if(d.in==='grest'){curBlk(1).items[+d.i].ex[+d.j].rest=t.value;save()}
   else if(d.in==='tn'){const it=curBlk(1).items[+d.i];if(d.j!==undefined)it.ex[+d.j].tn=t.value;else it.tn=t.value;save()}
   else if(d.in==='exq'){ui.exq=t.value;const r=$('#exres');if(r)r.innerHTML=exResults()}
   else if(d.in==='exlq'){ui.exlq=t.value;const r=$('#exlist');if(r)r.innerHTML=exLibList()}
@@ -464,11 +480,11 @@ function printHTML(days,ph){
       const rows=b.items.map(it=>{
         if(!it.type)return `<tr><td class="n">${nm(it.ex)}</td><td class="c">${it.sets} × ${esc(it.reps)}</td><td class="c">${esc(it.rest||'')}</td>${cells(it.sets)}<td class="t">${esc(it.tn||'')}</td></tr>`;
         const L=String.fromCharCode(65+gi++),T={superset:'Superset',triset:'Triset',circuito:'Circuito'}[it.type]||'Gruppo';
-        return `<tr class="g"><td colspan="${ms+4}">${L}: ${T}${it.rest?', pausa '+esc(it.rest):''}</td></tr>`+it.ex.map((e,j)=>`<tr><td class="n">${L}${j+1}&nbsp; ${nm(e.ex)}</td><td class="c">${e.sets||it.rounds} × ${esc(e.reps)}</td><td class="c"></td>${cells(e.sets||it.rounds)}<td class="t">${esc(e.tn||'')}</td></tr>`).join('');
+        return `<tr class="g"><td colspan="${ms+4}">${L}: ${T}${it.rest?', pausa '+esc(it.rest):''}</td></tr>`+it.ex.map((e,j)=>`<tr><td class="n">${L}${j+1}&nbsp; ${nm(e.ex)}</td><td class="c">${e.sets||it.rounds} × ${esc(e.reps)}</td><td class="c">${esc(e.rest||'')}</td>${cells(e.sets||it.rounds)}<td class="t">${esc(e.tn||'')}</td></tr>`).join('');
       }).join('');
-      return `<section class="pb"><h3>${esc(b.name)}</h3><table><tr><th class="n">Esercizio</th><th class="c">Serie × rip</th><th class="c">Pausa</th>${Array.from({length:ms},(_,i)=>`<th class="k">${i+1}</th>`).join('')}<th class="t">Note del trainer</th></tr>${rows||`<tr><td colspan="${ms+4}">Nessun esercizio</td></tr>`}</table></section>`;
+      return `<section class="pb"><h3>${esc(b.name)}</h3><table><tr><th class="n">Esercizio</th><th class="c">Set × rip</th><th class="c">Pausa</th>${Array.from({length:ms},(_,i)=>`<th class="k">${i+1}</th>`).join('')}<th class="t">Note del trainer</th></tr>${rows||`<tr><td colspan="${ms+4}">Nessun esercizio</td></tr>`}</table></section>`;
     }).join('');
-    return `<div class="pday"><header class="ph"><img src="${LOGO}" alt=""><div class="pt"><strong>${esc(ph.name)}</strong><span>${esc(d.name)}</span></div><div class="pc">Nome: <b>${who}</b> &nbsp; Settimana: <b>${ui.week||1}</b><br>Data: ______ / ______ / ______</div></header>${blocks}<p class="pf">Scrivi i chili usati sotto il numero di ogni serie (o giro).</p></div>`;
+    return `<div class="pday"><header class="ph"><img src="${LOGO}" alt=""><div class="pt"><strong>${esc(ph.name)}</strong><span>${esc(d.name)}</span></div><div class="pc">Nome: <b>${who}</b> &nbsp; Settimana: <b>${ui.week||1}</b><br>Data: ______ / ______ / ______</div></header>${blocks}<p class="pf">Scrivi i chili usati sotto il numero di ogni set.</p></div>`;
   }).join('');
 }
 function doPrint(sc,o){
