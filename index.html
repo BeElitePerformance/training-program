@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Be Elite - Allenamento</title>
-<meta name="claude:search" content="App di allenamento in italiano per personal trainer e clienti. Si sceglie il giorno della scheda, si registrano chili e ripetizioni di ogni serie, si usa il timer di recupero e si guardano i video degli esercizi. Grafici dei progressi con massimale stimato. Stile palestra, funziona da telefono. Simile a un diario di allenamento."
+<meta name="claude:search" content="App di allenamento in italiano per personal trainer e clienti. Si sceglie il giorno del programma, si registrano chili e ripetizioni di ogni serie, si usa il timer di recupero e si guardano i video degli esercizi. Grafici dei progressi con massimale stimato. Stile palestra, funziona da telefono. Simile a un diario di allenamento."
 >
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -60,6 +60,7 @@ svg.ch2{width:100%;height:auto;display:block}
 button.nm{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:10px;text-decoration:underline dotted;text-underline-offset:5px}button.nm::after{content:"";flex:none;border-left:11px solid var(--acd);border-top:6.5px solid transparent;border-bottom:6.5px solid transparent}button.nm:focus-visible{outline:3px solid var(--acd);outline-offset:3px}
 .set.gs{grid-template-columns:minmax(0,1.4fr) 1fr auto 1fr auto auto}.set.gs .sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .tabs .tab{font-size:19px;padding:10px 2px}
+.exres{max-height:300px;overflow:auto;border:1.5px solid var(--ln);border-radius:8px;background:var(--sf)}.exb{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ln);padding:11px 12px;font:500 16px Barlow,sans-serif;cursor:pointer}.exb:hover{background:var(--bg)}.exb:focus-visible{outline:3px solid var(--acd);outline-offset:-3px}
 .card.cmp{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}.ck{color:var(--ok);font-weight:700}.badge{background:var(--ac);color:var(--acx);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-left:6px}textarea.in.note{margin-top:4px;min-height:52px;resize:vertical;font:15px/1.35 Barlow,system-ui,sans-serif;border-color:var(--acd)}.nl{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--ink)}.nl textarea{font-weight:400}.tn{margin-top:10px;padding:10px 12px;border-left:4px solid var(--acd);background:var(--bg);border-radius:6px}.tn p{margin:4px 0 0;white-space:pre-wrap}
 @media(prefers-reduced-motion:no-preference){.btn,.chip,.ok{transition:background .15s}}
 @media(min-width:1000px){
@@ -114,7 +115,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const uid=()=>Math.random().toString(36).slice(2,8);
 function mig(){S.plan=normPlan(S.plan);S.plan.forEach(ph=>{if(!ph.id)ph.id=uid();(ph.days||(ph.days=[])).forEach(p=>{if(!p.blocks){p.blocks=[{id:uid(),name:'Allenamento',items:p.items||[]}];delete p.items}p.blocks.forEach(b=>{if(!b.id)b.id=uid();(b.items||(b.items=[])).forEach(i=>{if(!i.id)i.id=uid()})})})})}mig();
 const url=u=>/^https?:\/\//i.test(u)?u:'';
-const ui={tab:'w',day:null,edit:false,vid:null,pex:null,sess:{},msg:'',cf:null,swap:{},pick:null,blk:null,chk:{},boot:true,err:'',regName:'',phase:null,exedit:null};
+const ui={tab:'w',day:null,edit:false,vid:null,pex:null,sess:{},msg:'',cf:null,swap:{},pick:null,blk:null,chk:{},boot:true,err:'',regName:'',phase:null,exedit:null,exq:'',exlq:'',lastAdd:''};
 let prev=null;
 const exOf=id=>S.ex.find(e=>e.id===id);
 const curPhase=()=>S.plan.find(p=>p.id===ui.phase);
@@ -138,7 +139,7 @@ function vBlocks(d){
   d.blocks.forEach(b=>{const[n,t]=bstat(b),ne=b.items.reduce((a,it)=>a+(it.type?it.ex.length:1),0);h+=`<section class="card${t&&n===t?' cmp':''}"><div class="ch"><div><h3>${t&&n===t?'<span class="ck" aria-hidden="true">✓</span> ':''}${esc(b.name)}</h3><p class="m">${ne} ${ne===1?'esercizio':'esercizi'}, serie fatte ${n} su ${t}${t&&n===t?', completato':''}</p></div><button class="btn sm" data-a="blk" data-id="${b.id}">Apri</button></div>`+(ui.edit?`<div class="row"><label class="lb">Nome del blocco<input class="in" data-in="bname" data-id="${b.id}" value="${esc(b.name)}"></label><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="delblk" data-id="${b.id}">${ui.cf==='delblk:'+b.id?'Conferma':'Elimina'}</button></div>`:'')+'</section>'});
   if(ui.edit)h+=`<div class="row"><label class="lb">Nuovo blocco<select class="in" id="nb">${['Warm up','Power','Strength','Conditioning','Mobilità','Altro'].map(x=>`<option>${x}</option>`).join('')}</select></label><button class="btn" data-a="addblk">Aggiungi blocco</button></div>`;
   else if(d.blocks.length)h+='<button class="btn big" data-a="savew">Salva allenamento</button>';
-  else h+='<p class="empty">Questo giorno non ha blocchi. Tocca Modifica scheda per aggiungerli.</p>';
+  else h+='<p class="empty">Questo giorno non ha blocchi. Tocca Modifica programma per aggiungerli.</p>';
   return h}
 function vGroup(it,i){
   const T={superset:'Superset',triset:'Triset',circuito:'Circuito'}[it.type]||'Gruppo',exs=it.ex.map(e=>exOf(e.ex)),nm=j=>esc((exs[j]||{}).name||'?');
@@ -147,7 +148,7 @@ function vGroup(it,i){
   if(exs.some(x=>x&&x.id===ui.vid))h+=vid(exs.find(x=>x&&x.id===ui.vid));
   it.ex.forEach((e,j)=>{const k=it.id+'_'+j,l=exs[j]&&lastLog(exs[j].id);if(!ui.sess[k])ui.sess[k]=Array.from({length:it.rounds},()=>({kg:l?l.sets[0].kg:'',reps:e.reps,done:false}))});
   if(ui.edit){
-    h+=`<div class="row"><label class="lb">Giri<input class="in n" type="number" min="1" max="12" data-in="grounds" data-i="${i}" value="${it.rounds}"></label><label class="lb">Pausa tra i giri<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${S.ex.map(x=>`<option value="${x.id}"${x.id===e.ex?' selected':''}>${esc(x.name)}</option>`).join('')}</select><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
+    h+=`<div class="row"><label class="lb">Giri<input class="in n" type="number" min="1" max="12" data-in="grounds" data-i="${i}" value="${it.rounds}"></label><label class="lb">Pausa tra i giri<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${exOpts(e.ex)}</select><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
   }else{
     it.ex.forEach((e,j)=>{h+=noteField(it.id+'_'+j,'Le tue note: '+(exs[j]||{}).name)});
     for(let r=0;r<ui.sess[it.id+'_0'].length;r++){
@@ -164,10 +165,10 @@ function crumbs(){
   const p=curPhase(),d=curDay(),bt=(l,t)=>`<button class="btn ghost sm" data-a="goto" data-l="${l}">${esc(t)}</button>`;
   return `<div class="row" style="margin:0 0 10px;align-items:center">${bt(0,'Fasi')}${p?'<span class="m">›</span>'+bt(1,p.name)+'<span class="badge">Sett. '+(ui.week||1)+'</span>':''}${d?'<span class="m">›</span>'+bt(2,d.name):''}</div>`;
 }
-const copyOpts=()=>`<option value="${view.uid}">Questo cliente (duplica)</option>`+Object.entries(users).filter(([id])=>id!==view.uid).map(([id,u])=>`<option value="${id}">${esc(id===me.u.uid?'Io (trainer)':u.name)}</option>`).join('');
+const copyOpts=()=>`<option value="${view.uid}">Questo cliente (duplica)</option>`+Object.entries(users).filter(([id])=>id!==view.uid).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'')).map(([id,u])=>`<option value="${id}">${esc(id===me.u.uid?'Io (trainer)':u.name)}</option>`).join('');
 function vPhases(){
   const P=S.plan;
-  if(!P.length)return me.trainer?'<p class="empty">Non ci sono ancora fasi di allenamento.</p><button class="btn" data-a="addphase">Crea la prima fase</button>':'<p class="empty">Il tuo trainer non ha ancora assegnato una scheda. Appena la riceverai comparirà qui.</p>';
+  if(!P.length)return me.trainer?'<p class="empty">Non ci sono ancora fasi di allenamento.</p><button class="btn" data-a="addphase">Crea la prima fase</button>':'<p class="empty">Il tuo trainer non ha ancora assegnato un programma. Appena lo riceverai comparirà qui.</p>';
   let h='';
   P.forEach(p=>{
     h+=`<section class="card"><div class="ch"><div><h3>${esc(p.name)}</h3><p class="m">${p.days.length} ${p.days.length===1?'giorno':'giorni'}${p.active?' <span class="badge">In corso</span>':''}</p></div><button class="btn sm" data-a="phase" data-id="${p.id}">Apri</button></div>`;
@@ -207,9 +208,9 @@ function vBlockPage(){
     if(!ui.sess[k])ui.sess[k]=Array.from({length:it.sets},()=>({kg:l?l.sets[0].kg:'',reps:it.reps,done:false}));
     h+=`<section class="card${ui.sess[k].every(s=>s.done)?' cmp':''}"><div class="ch"><div><h3>${ex.video?`<button class="nm" data-a="vid" data-id="${ex.id}" aria-expanded="${ui.vid===ex.id}">${esc(ex.name)}</button>`:esc(ex.name)}</h3><p class="m">${esc(ex.group)}, obiettivo ${it.sets}×${esc(it.reps)}${it.rest?', pausa '+esc(it.rest):''}${l?`, ultima volta ${l.sets[0].kg} kg × ${esc(l.sets[0].reps)}`:''}</p></div>`+'<div class="row" style="margin:0;flex:none">'+(ui.edit?'':`<button class="btn ghost sm" data-a="swap" data-k="${k}">Cambia</button>`)+'</div></div>';
     if(ui.vid===ex.id)h+=vid(ex);
-    if(ui.pick===k)h+=`<div class="row"><label class="lb">Sostituisci solo per questo allenamento<select class="in" id="sw">${S.ex.filter(e=>e.id!==ex.id).map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.group)})</option>`).join('')}</select></label><button class="btn sm" data-a="doswap" data-k="${k}">Sostituisci</button>${ui.swap[k]?`<button class="btn ghost sm" data-a="unswap" data-k="${k}">Ripristina</button>`:''}</div>`;
+    if(ui.pick===k)h+=`<div class="row"><label class="lb">Sostituisci solo per questo allenamento<select class="in" id="sw">${exSorted('').filter(e=>e.id!==ex.id).map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.group)})</option>`).join('')}</select></label><button class="btn sm" data-a="doswap" data-k="${k}">Sostituisci</button>${ui.swap[k]?`<button class="btn ghost sm" data-a="unswap" data-k="${k}">Ripristina</button>`:''}</div>`;
     if(ui.edit){
-      h+=`<div class="row"><label class="lb">Esercizio<select class="in" data-in="repl" data-i="${i}">${S.ex.map(x=>`<option value="${x.id}"${x.id===it.ex?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button></div>`;
+      h+=`<div class="row"><label class="lb">Esercizio<select class="in" data-in="repl" data-i="${i}">${exOpts(it.ex)}</select></label><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button></div>`;
       h+=`<div class="row"><label class="lb">Serie<input class="in n" type="number" min="1" max="12" data-in="sets" data-i="${i}" value="${it.sets}"></label><label class="lb">Ripetizioni<input class="in" data-in="reps" data-i="${i}" value="${esc(it.reps)}" placeholder="es. 8, 30 sec"></label><label class="lb">Pausa<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label><label class="lb" style="flex:none;flex-direction:row;align-items:center;gap:6px;min-width:0"><input type="checkbox" data-in="chk" data-id="${it.id}"${ui.chk[it.id]?' checked':''}>Unisci</label><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
       h+=`<label class="nl">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}">${esc(it.tn||'')}</textarea></label>`+cnBox(it.id);
     }else{
@@ -221,14 +222,14 @@ function vBlockPage(){
     h+='</section>';
   });
   if(ui.edit){
-    h+=`<div class="row"><label class="lb">Aggiungi esercizio<select class="in" id="addsel">${S.ex.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label><button class="btn" data-a="additem">Aggiungi alla scheda</button></div>`+(B.items.filter(x=>!x.type).length>1?`<p class="m">Per unire degli esercizi spunta “Unisci” sulle loro schede, poi scegli il tipo di gruppo.</p><div class="row"><button class="btn ghost sm" data-a="mkgrp" data-t="superset">Superset</button><button class="btn ghost sm" data-a="mkgrp" data-t="triset">Triset</button><button class="btn ghost sm" data-a="mkgrp" data-t="circuito">Circuito</button></div>`:'');
+    h+=`<div class="row" style="flex-direction:column;align-items:stretch"><label class="lb" style="flex-basis:100%">Aggiungi esercizio: cerca per nome o gruppo muscolare<input class="in" id="exq" data-in="exq" autocomplete="off" placeholder="Es. squat, spalle, panca…" value="${esc(ui.exq||'')}"></label><div id="exres">${exResults()}</div></div>`+(B.items.filter(x=>!x.type).length>1?`<p class="m">Per unire degli esercizi spunta “Unisci” sugli esercizi che vuoi collegare, poi scegli il tipo di gruppo.</p><div class="row"><button class="btn ghost sm" data-a="mkgrp" data-t="superset">Superset</button><button class="btn ghost sm" data-a="mkgrp" data-t="triset">Triset</button><button class="btn ghost sm" data-a="mkgrp" data-t="circuito">Circuito</button></div>`:'');
   }else if(B.items.length){const bs=d.blocks,ix=bs.findIndex(x=>x.id===B.id),nx=bs.slice(ix+1).find(x=>x.items.length);h+=nx?`<button class="btn big" data-a="nextblk" data-id="${nx.id}">Blocco successivo: ${esc(nx.name)}</button>`:'<button class="btn big" data-a="finish">Fine allenamento</button>';h+='<button class="btn ghost" style="width:100%;margin-top:8px" data-a="back">Torna al giorno</button>'}
-  else h+='<p class="empty">Questo blocco è vuoto. Tocca Modifica scheda per aggiungere esercizi.</p>';
+  else h+='<p class="empty">Questo blocco è vuoto. Tocca Modifica programma per aggiungere esercizi.</p>';
   return h;
 }
 
 function vProg(){
-  const ids=[...new Set(S.logs.map(l=>l.ex))].filter(exOf);
+  const ids=[...new Set(S.logs.map(l=>l.ex))].filter(exOf).sort((a,b)=>exOf(a).name.localeCompare(exOf(b).name,'it',{sensitivity:'base'}));
   if(!ids.length)return '<p class="empty">Qui vedrai i tuoi progressi. Salva il primo allenamento per iniziare.</p>';
   if(!ids.includes(ui.pex))ui.pex=ids[0];
   const L=S.logs.filter(l=>l.ex===ui.pex);
@@ -242,13 +243,18 @@ function vProg(){
   <section class="card"><table><tr><th>Data</th><th>Serie (kg × rip)</th></tr>${L.slice(-8).reverse().map(l=>`<tr><td>${fd(l.date)}</td><td>${esc(l.sets.map(s=>s.kg+'×'+s.reps).join(', '))}</td></tr>`).join('')}</table></section>`;
 }
 
-const exForm=e=>`<div class="row"><label class="lb">Nome<input class="in" data-in="exn" data-id="${e.id}" value="${esc(e.name)}"></label><label class="lb">Gruppo muscolare<input class="in" data-in="exg" data-id="${e.id}" value="${esc(e.group)}"></label></div><div class="row"><label class="lb" style="flex-basis:100%">Link video YouTube (facoltativo)<input class="in" data-in="exv" data-id="${e.id}" inputmode="url" value="${esc(e.video||'')}" placeholder="https://youtu.be/…"></label></div><p class="m">Le modifiche valgono per tutte le schede che usano questo esercizio, anche quelle dei clienti.</p>`;
+const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const exSorted=q=>{const w=nz(q).split(/\s+/).filter(Boolean);return S.ex.filter(e=>{const h=nz(e.name+' '+e.group);return w.every(x=>h.includes(x))}).sort((a,b)=>String(a.name).localeCompare(String(b.name),'it',{sensitivity:'base'}))};
+const exOpts=sel=>exSorted('').map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('');
+const exResults=()=>{const L=exSorted(ui.exq);return (ui.lastAdd?`<p class="m">Aggiunto: <strong>${esc(ui.lastAdd)}</strong></p>`:'')+(L.length?`<div class="exres">${L.map(x=>`<button class="exb" data-a="additem" data-id="${x.id}"><strong>${esc(x.name)}</strong> <span class="m">${esc(x.group)}</span></button>`).join('')}</div>`:'<p class="m">Nessun esercizio trovato. Puoi crearlo nella sezione Esercizi.</p>')};
+const exForm=e=>`<div class="row"><label class="lb">Nome<input class="in" data-in="exn" data-id="${e.id}" value="${esc(e.name)}"></label><label class="lb">Gruppo muscolare<input class="in" data-in="exg" data-id="${e.id}" value="${esc(e.group)}"></label></div><div class="row"><label class="lb" style="flex-basis:100%">Link video YouTube (facoltativo)<input class="in" data-in="exv" data-id="${e.id}" inputmode="url" value="${esc(e.video||'')}" placeholder="https://youtu.be/…"></label></div><p class="m">Le modifiche valgono per tutti i programmi che usano questo esercizio, anche quelli dei clienti.</p>`;
 function vEx(){
   return `<section class="card"><h3>Nuovo esercizio</h3>
   <div class="row"><label class="lb">Nome<input class="in" id="xn"></label><label class="lb">Gruppo muscolare<input class="in" id="xg" placeholder="Es. Gambe"></label></div>
   <div class="row"><label class="lb">Link video YouTube (facoltativo)<input class="in" id="xv" inputmode="url" placeholder="https://youtu.be/…"></label><button class="btn" data-a="addex">Aggiungi</button></div></section>`
-  +S.ex.map(e=>`<section class="card"><div class="ch"><div><h3>${e.video?`<button class="nm" data-a="vid" data-id="${e.id}">${esc(e.name)}</button>`:esc(e.name)}</h3><p class="m">${esc(e.group)}</p></div><div class="row" style="margin:0"><button class="btn ghost sm" data-a="exedit" data-id="${e.id}">${ui.exedit===e.id?'Fatto':'Modifica'}</button><button class="btn ghost sm" data-a="delex" data-id="${e.id}">${ui.cf==='delex:'+e.id?'Conferma':'Elimina'}</button></div></div>${ui.exedit===e.id?exForm(e):''}${ui.vid===e.id&&e.video?vid(e):''}</section>`).join('')
+  +`<div class="row"><label class="lb" style="flex-basis:100%">Cerca nella libreria<input class="in" id="exlq" data-in="exlq" autocomplete="off" placeholder="Scrivi una parola: nome o gruppo muscolare" value="${esc(ui.exlq||'')}"></label></div><div id="exlist" style="display:contents">${exLibList()}</div>`
 }
+function exLibList(){const L=exSorted(ui.exlq);return L.length?L.map(e=>`<section class="card"><div class="ch"><div><h3>${e.video?`<button class="nm" data-a="vid" data-id="${e.id}">${esc(e.name)}</button>`:esc(e.name)}</h3><p class="m">${esc(e.group)}</p></div><div class="row" style="margin:0"><button class="btn ghost sm" data-a="exedit" data-id="${e.id}">${ui.exedit===e.id?'Fatto':'Modifica'}</button><button class="btn ghost sm" data-a="delex" data-id="${e.id}">${ui.cf==='delex:'+e.id?'Conferma':'Elimina'}</button></div></div>${ui.exedit===e.id?exForm(e):''}${ui.vid===e.id&&e.video?vid(e):''}</section>`).join(''):'<p class="empty">Nessun esercizio trovato.</p>'}
 
 let PH=[],db=null;
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ef_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}})}
@@ -271,13 +277,13 @@ function vBody(){
 }
 function render(){
   if(!me.u){drawAuth();return}
-  $('#app').innerHTML=`<div class="top"><img class="logo" src="${LOGO}" alt="Fitness & Be Elite Sport Performance"><span style="flex:1"></span><button class="btn ghost sm" data-a="logout">Esci</button>${ui.tab==='w'&&S.plan.length&&me.trainer&&isSelf()?`<button class="btn ghost sm" data-a="edit">${ui.edit?'Fine modifica':'Modifica scheda'}</button>`:''}</div>
+  $('#app').innerHTML=`<div class="top"><img class="logo" src="${LOGO}" alt="Fitness & Be Elite Sport Performance"><span style="flex:1"></span><button class="btn ghost sm" data-a="logout">Esci</button>${ui.tab==='w'&&S.plan.length&&me.trainer&&isSelf()?`<button class="btn ghost sm" data-a="edit">${ui.edit?'Fine modifica':'Modifica programma'}</button>`:''}</div>
   <nav class="tabs">${TABS().map(t=>`<button class="tab${ui.tab===t[0]?' on':''}" data-a="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</nav>
   ${ui.msg?`<p class="toast" role="status">${esc(ui.msg)}</p>`:''}${viewBar()}<main>${ui.tab==='c'?vClients():ui.tab==='w'?vWork():ui.tab==='p'?vProg():ui.tab==='b'?(isSelf()?vBody():vBodyRO()):vEx()}</main>`;
 }
 
 function act(d){
-  const a=d.a;prev=ui.cf;ui.cf=null;ui.msg='';
+  const a=d.a;prev=ui.cf;ui.cf=null;ui.msg='';if(a!=='additem')ui.lastAdd='';
   const day=curDay();
   switch(a){
     case'tab':ui.tab=d.id;break;
@@ -333,7 +339,7 @@ function act(d){
       S.body.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);save();ui.msg='Misure salvate';break}
     case'delbody':if(ask('delb:'+d.id)){S.body=S.body.filter(b=>b.id!==d.id);save()}break;
     case'delph':if(ask('delp:'+d.id)){PH=PH.filter(p=>p.id!==d.id);delPh(d.id)}break;
-    case'additem':curBlk().items.push({id:uid(),ex:$('#addsel').value,sets:3,reps:10});save();break;
+    case'additem':{const x=exOf(d.id);curBlk().items.push({id:uid(),ex:d.id,sets:3,reps:'10',rest:''});ui.lastAdd=x?x.name:'';save();break}
     case'rmitem':curBlk().items.splice(+d.i,1);ui.sess={};save();break;
     case'nextblk':ui.blk=d.id;queueMicrotask(()=>window.scrollTo(0,0));break;
     case'finish':ui.blk=null;ui.day=null;
@@ -382,6 +388,8 @@ document.addEventListener('input',e=>{
   else if(d.in==='grepl'){const g=curBlk().items[+d.i];g.ex[+d.j].ex=t.value;delete ui.sess[g.id+'_'+d.j];save()}
   else if(d.in==='note'){S.notes[d.k]=t.value;save()}
   else if(d.in==='tn'){const it=curBlk().items[+d.i];if(d.j!==undefined)it.ex[+d.j].tn=t.value;else it.tn=t.value;save()}
+  else if(d.in==='exq'){ui.exq=t.value;const r=$('#exres');if(r)r.innerHTML=exResults()}
+  else if(d.in==='exlq'){ui.exlq=t.value;const r=$('#exlist');if(r)r.innerHTML=exLibList()}
   else if(d.in==='exn'||d.in==='exg'||d.in==='exv'){const x=S.ex.find(y=>y.id===d.id);if(x){const v=t.value;if(d.in==='exn')x.name=v.trim()||x.name;else if(d.in==='exg')x.group=v.trim()||'Altro';else x.video=v.trim();save()}}
   else if(d.in==='pweeks'){const x=S.plan.find(y=>y.id===d.id);if(x){x.weeks=Math.max(1,Math.min(52,parseInt(t.value)||4));save()}}
   else if(d.in==='pname'){const x=S.plan.find(y=>y.id===d.id);if(x){x.name=t.value;save()}}
@@ -413,7 +421,7 @@ const auth=getAuth(fb),fs=getFirestore(fb);
 const me={u:null,trainer:false,name:''};
 let view=null,users={},feed=[],unsubs=[],unsubV=[];const last={};
 const isSelf=()=>!!(me.u&&view&&view.uid===me.u.uid);
-const TABS=()=>me.trainer?[['c','Clienti'],['w','Scheda'],['p','Progressi'],['b','Corpo'],['x','Esercizi']]:[['w','Scheda'],['p','Progressi'],['b','Corpo']];
+const TABS=()=>me.trainer?[['c','Clienti'],['w','Programma'],['p','Progressi'],['b','Corpo'],['x','Esercizi']]:[['w','Programma'],['p','Progressi'],['b','Corpo']];
 const ERR={'auth/invalid-credential':'Email o password non corrette','auth/invalid-email':'Email non valida','auth/missing-password':'Scrivi la password','auth/email-already-in-use':'Esiste già un account con questa email','auth/weak-password':'La password deve avere almeno 6 caratteri','auth/too-many-requests':'Troppi tentativi, riprova tra qualche minuto','auth/network-request-failed':'Connessione assente'};
 const amsg=e=>{const m=$('#am');if(m){m.hidden=false;m.textContent=typeof e==='string'?e:(ERR[e.code]||'Qualcosa è andato storto ('+(e.code||'errore')+')')}};
 async function doLogin(){try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(e){amsg(e)}}
