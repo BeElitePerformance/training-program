@@ -114,7 +114,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const uid=()=>Math.random().toString(36).slice(2,8);
 function mig(){S.plan=normPlan(S.plan);S.plan.forEach(ph=>{if(!ph.id)ph.id=uid();(ph.days||(ph.days=[])).forEach(p=>{if(!p.blocks){p.blocks=[{id:uid(),name:'Allenamento',items:p.items||[]}];delete p.items}p.blocks.forEach(b=>{if(!b.id)b.id=uid();(b.items||(b.items=[])).forEach(i=>{if(!i.id)i.id=uid()})})})})}mig();
 const url=u=>/^https?:\/\//i.test(u)?u:'';
-const ui={tab:'w',day:null,edit:false,vid:null,pex:null,sess:{},msg:'',cf:null,swap:{},pick:null,blk:null,chk:{},boot:true,err:'',regName:'',phase:null};
+const ui={tab:'w',day:null,edit:false,vid:null,pex:null,sess:{},msg:'',cf:null,swap:{},pick:null,blk:null,chk:{},boot:true,err:'',regName:'',phase:null,exedit:null};
 let prev=null;
 const exOf=id=>S.ex.find(e=>e.id===id);
 const curPhase=()=>S.plan.find(p=>p.id===ui.phase);
@@ -127,7 +127,7 @@ function normPlan(a){a=a||[];if(a.length&&!a[0].days)a=[{id:uid(),name:'Fase 1',
 const lastLog=id=>{for(let i=S.logs.length-1;i>=0;i--)if(S.logs[i].ex===id)return S.logs[i];return null};
 const ask=k=>{if(prev===k)return true;ui.cf=k;return false};
 const ytId=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
-function vid(ex){const id=ytId(ex.video);return `<div class="vo" role="dialog" aria-modal="true" aria-label="Video: ${esc(ex.name)}"><div class="vb"><strong>${esc(ex.name)}</strong><button class="btn sm" data-a="vid" data-id="${ex.id}">Chiudi</button></div>`+(id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video: ${esc(ex.name)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`:'')+`<a class="vl" href="${esc(ex.video)}" target="_blank" rel="noopener">Apri il video su YouTube</a></div>`}
+function vid(ex){const id=ytId(ex.video);return `<div class="vo" role="dialog" aria-modal="true" aria-label="Video: ${esc(ex.name)}"><div class="vb"><strong>${esc(ex.name)}</strong><button class="btn sm" data-a="vid" data-id="${ex.id}">Chiudi</button></div>`+(id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video: ${esc(ex.name)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`:'')+`<a class="vl" href="${esc(url(ex.video))}" target="_blank" rel="noopener">Apri il video su YouTube</a></div>`}
 const fd=d=>d.slice(8,10)+'/'+d.slice(5,7);
 
 const curBlk=()=>{const d=curDay();return d&&d.blocks.find(b=>b.id===ui.blk)};
@@ -242,11 +242,12 @@ function vProg(){
   <section class="card"><table><tr><th>Data</th><th>Serie (kg × rip)</th></tr>${L.slice(-8).reverse().map(l=>`<tr><td>${fd(l.date)}</td><td>${esc(l.sets.map(s=>s.kg+'×'+s.reps).join(', '))}</td></tr>`).join('')}</table></section>`;
 }
 
+const exForm=e=>`<div class="row"><label class="lb">Nome<input class="in" data-in="exn" data-id="${e.id}" value="${esc(e.name)}"></label><label class="lb">Gruppo muscolare<input class="in" data-in="exg" data-id="${e.id}" value="${esc(e.group)}"></label></div><div class="row"><label class="lb" style="flex-basis:100%">Link video YouTube (facoltativo)<input class="in" data-in="exv" data-id="${e.id}" inputmode="url" value="${esc(e.video||'')}" placeholder="https://youtu.be/…"></label></div><p class="m">Le modifiche valgono per tutte le schede che usano questo esercizio, anche quelle dei clienti.</p>`;
 function vEx(){
   return `<section class="card"><h3>Nuovo esercizio</h3>
   <div class="row"><label class="lb">Nome<input class="in" id="xn"></label><label class="lb">Gruppo muscolare<input class="in" id="xg" placeholder="Es. Gambe"></label></div>
   <div class="row"><label class="lb">Link video YouTube (facoltativo)<input class="in" id="xv" inputmode="url" placeholder="https://youtu.be/…"></label><button class="btn" data-a="addex">Aggiungi</button></div></section>`
-  +S.ex.map(e=>`<section class="card"><div class="ch"><div><h3>${e.video?`<button class="nm" data-a="vid" data-id="${e.id}">${esc(e.name)}</button>`:esc(e.name)}</h3><p class="m">${esc(e.group)}</p></div><div class="row" style="margin:0"><button class="btn ghost sm" data-a="delex" data-id="${e.id}">${ui.cf==='delex:'+e.id?'Conferma':'Elimina'}</button></div></div>${ui.vid===e.id&&e.video?vid(e):''}</section>`).join('')
+  +S.ex.map(e=>`<section class="card"><div class="ch"><div><h3>${e.video?`<button class="nm" data-a="vid" data-id="${e.id}">${esc(e.name)}</button>`:esc(e.name)}</h3><p class="m">${esc(e.group)}</p></div><div class="row" style="margin:0"><button class="btn ghost sm" data-a="exedit" data-id="${e.id}">${ui.exedit===e.id?'Fatto':'Modifica'}</button><button class="btn ghost sm" data-a="delex" data-id="${e.id}">${ui.cf==='delex:'+e.id?'Conferma':'Elimina'}</button></div></div>${ui.exedit===e.id?exForm(e):''}${ui.vid===e.id&&e.video?vid(e):''}</section>`).join('')
 }
 
 let PH=[],db=null;
@@ -294,6 +295,7 @@ function act(d){
     case'delphase':if(ask('delphase:'+d.id)){S.plan=S.plan.filter(p=>p.id!==d.id);if(ui.phase===d.id)ui.phase=null;save()}break;
     case'actphase':{const t=S.plan.find(p=>p.id===d.id),on=!t.active;S.plan.forEach(p=>p.active=false);t.active=on;save();break}
     case'mvphase':{const a=S.plan,i=a.findIndex(p=>p.id===d.id),j=i+ +d.d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];save()}break}
+    case'exedit':ui.exedit=ui.exedit===d.id?null:d.id;break;
     case'print':doPrint(d.s);return;
     case'cpphase':{copyPhase(d.id,$('#cp_'+d.id).value);return}
     case'vid':ui.vid=ui.vid===d.id?null:d.id;break;
@@ -380,6 +382,7 @@ document.addEventListener('input',e=>{
   else if(d.in==='grepl'){const g=curBlk().items[+d.i];g.ex[+d.j].ex=t.value;delete ui.sess[g.id+'_'+d.j];save()}
   else if(d.in==='note'){S.notes[d.k]=t.value;save()}
   else if(d.in==='tn'){const it=curBlk().items[+d.i];if(d.j!==undefined)it.ex[+d.j].tn=t.value;else it.tn=t.value;save()}
+  else if(d.in==='exn'||d.in==='exg'||d.in==='exv'){const x=S.ex.find(y=>y.id===d.id);if(x){const v=t.value;if(d.in==='exn')x.name=v.trim()||x.name;else if(d.in==='exg')x.group=v.trim()||'Altro';else x.video=v.trim();save()}}
   else if(d.in==='pweeks'){const x=S.plan.find(y=>y.id===d.id);if(x){x.weeks=Math.max(1,Math.min(52,parseInt(t.value)||4));save()}}
   else if(d.in==='pname'){const x=S.plan.find(y=>y.id===d.id);if(x){x.name=t.value;save()}}
   else if(d.in==='shared'){S.shared=t.checked;save()}
