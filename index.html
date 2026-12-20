@@ -72,7 +72,6 @@ main .card{margin-bottom:0}
 }
 #print{display:none}
 @media print{
-@page{size:A4 landscape;margin:9mm}
 html,body{background:#fff!important;padding:0!important;color:#000}
 :root{padding:0!important}
 #app,#tm{display:none!important}
@@ -90,8 +89,8 @@ html,body{background:#fff!important;padding:0!important;color:#000}
 #print th,#print td{border:1px solid #444;padding:2px 5px;height:7mm;vertical-align:middle;overflow-wrap:anywhere}
 #print th{background:#CFF5EC;color:#000;font-weight:600;font-size:9pt;text-align:center}
 #print th.n,#print th.t{text-align:left}
-#print th.n{width:26%}#print th.c{width:10%}#print th.t{width:22%}
-#print td.c{text-align:center;font-weight:700}#print td.n{font-weight:600}#print td.t{font-size:9pt}
+#print.ls th.n{width:26%}#print.ls th:nth-child(2){width:12%}#print.ls th:nth-child(3){width:9%}#print.ls th.t{width:21%}#print.po th.n{width:23%}#print.po th:nth-child(2){width:13%}#print.po th:nth-child(3){width:9%}#print.po th.t{width:18%}#print.po{font-size:10pt}#print.po td.t{font-size:8.5pt}#print.po th,#print.po td{height:8mm}
+#print td.c{text-align:center;font-weight:700;font-size:9.5pt;overflow-wrap:break-word}#print td.n{font-weight:600}#print td.t{font-size:9pt}
 #print td.xx{background:#ECECEC}
 #print tr.g td{background:#E6FBF6;font-weight:700;height:6mm}
 .pf{font-size:8.5pt;color:#333;margin:4px 0 0}
@@ -307,7 +306,7 @@ function act(d){
     case'mvphase':{const a=S.plan,i=a.findIndex(p=>p.id===d.id),j=i+ +d.d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];save()}break}
     case'exedit':ui.exedit=ui.exedit===d.id?null:d.id;break;
     case'revert':{if(day&&day.wv){delete day.wv[ui.week||1];ui.sess={};save()}break}
-    case'print':doPrint(d.s);return;
+    case'print':doPrint(d.s,d.o);return;
     case'cpphase':{copyPhase(d.id,$('#cp_'+d.id).value);return}
     case'vid':ui.vid=ui.vid===d.id?null:d.id;break;
     case'done':{const s=ui.sess[d.k][+d.j];s.done=!s.done;break}
@@ -454,7 +453,7 @@ const effWeeks=p=>Math.max(p.weeks||4,(S.wk||{})[p.id]||0);
 const weekDone=(p,w)=>daysIn(p,w).length>0&&daysIn(p,w).every(dy=>S.sessions.some(x=>x.phaseId===p.id&&x.week===w&&x.dayId===dy.id));
 const autoWeek=p=>{if(!p)return 1;const n=effWeeks(p);for(let w=1;w<=n;w++)if(!weekDone(p,w))return w;return n};
 const weekBar=p=>{const n=effWeeks(p),wk=ui.week||1;return `<div class="days" role="group" aria-label="Settimane">`+Array.from({length:n},(_,i)=>`<button class="chip${wk===i+1?' on':''}" data-a="week" data-n="${i+1}">Sett. ${i+1}${weekDone(p,i+1)?' ✓':''}</button>`).join('')+(isSelf()?`<button class="chip" data-a="addweek">+ Settimana</button>`:'')+`</div>`};
-const printBtn=s=>`<div class="row"><button class="btn ghost" data-a="print" data-s="${s}">${s==='day'?'Stampa questo giorno':'Stampa la settimana '+(ui.week||1)+' (un giorno per foglio)'}</button></div>`;
+const printBtn=s=>`<div class="row" style="align-items:center"><span class="m" style="flex-basis:100%">${s==='day'?'Stampa questo giorno':'Stampa la settimana '+(ui.week||1)+' (un giorno per foglio)'}, in formato A4:</span><button class="btn ghost" data-a="print" data-s="${s}" data-o="p">Verticale</button><button class="btn ghost" data-a="print" data-s="${s}" data-o="l">Orizzontale</button></div>`;
 function printHTML(days,ph){
   const nm=id=>esc((exOf(id)||{}).name||'?'),who=esc(isSelf()?me.name:(view?view.name:''));
   return days.map(d=>{
@@ -472,12 +471,12 @@ function printHTML(days,ph){
     return `<div class="pday"><header class="ph"><img src="${LOGO}" alt=""><div class="pt"><strong>${esc(ph.name)}</strong><span>${esc(d.name)}</span></div><div class="pc">Nome: <b>${who}</b> &nbsp; Settimana: <b>${ui.week||1}</b><br>Data: ______ / ______ / ______</div></header>${blocks}<p class="pf">Scrivi i chili usati sotto il numero di ogni serie (o giro).</p></div>`;
   }).join('');
 }
-function doPrint(sc){
+function doPrint(sc,o){
   const p=curPhase();if(!p)return;
   const wk=ui.week||1,days=(sc==='day'&&curDay()?[curDay()]:daysIn(p,wk)).map(d=>({name:d.name,blocks:verOf(d,wk).blocks}));
   if(!days.length){ui.msg='Non ci sono giorni da stampare';render();return}
   let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=printHTML(days,p);setTimeout(()=>window.print(),80);
+  el.className=o==='l'?'ls':'po';let st=$('#pgstyle');if(!st){st=document.createElement('style');st.id='pgstyle';document.head.appendChild(st)}st.textContent='@media print{@page{size:A4 '+(o==='l'?'landscape':'portrait')+';margin:9mm}}';el.innerHTML=printHTML(days,p);setTimeout(()=>window.print(),80);
 }
 function sync(key,val,fn){const j=JSON.stringify(val);if(last[key]===j)return;last[key]=j;fn(val);render()}
 async function persist(){
