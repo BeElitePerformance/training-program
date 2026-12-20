@@ -113,7 +113,7 @@ let wt=null;const save=()=>{clearTimeout(wt);wt=setTimeout(()=>persist(),500)};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8);
-function mig(){S.plan=normPlan(S.plan);S.plan.forEach(ph=>{if(!ph.id)ph.id=uid();(ph.days||(ph.days=[])).forEach(p=>{if(!p.blocks){p.blocks=[{id:uid(),name:'Allenamento',items:p.items||[]}];delete p.items}p.blocks.forEach(b=>{if(!b.id)b.id=uid();(b.items||(b.items=[])).forEach(i=>{if(!i.id)i.id=uid()})})})})}mig();
+function mig(){S.plan=normPlan(S.plan);S.plan.forEach(ph=>{if(!ph.id)ph.id=uid();(ph.days||(ph.days=[])).forEach(p=>{if(!p.blocks){p.blocks=[{id:uid(),name:'Allenamento',items:p.items||[]}];delete p.items}p.blocks.forEach(b=>{if(!b.id)b.id=uid();(b.items||(b.items=[])).forEach(i=>{if(!i.id)i.id=uid();if(i.type&&i.ex){i.ex.forEach(e=>{if(!e.sets)e.sets=i.rounds||3});i.rounds=Math.max(1,...i.ex.map(e=>e.sets))}})})})})}mig();
 const url=u=>/^https?:\/\//i.test(u)?u:'';
 const ui={tab:'w',day:null,edit:false,vid:null,pex:null,sess:{},msg:'',cf:null,swap:{},pick:null,blk:null,chk:{},boot:true,err:'',regName:'',phase:null,exedit:null,exq:'',exlq:'',lastAdd:''};
 let prev=null;
@@ -133,7 +133,7 @@ const fd=d=>d.slice(8,10)+'/'+d.slice(5,7);
 
 const curBlk=()=>{const d=curDay();return d&&d.blocks.find(b=>b.id===ui.blk)};
 const allItems=d=>d.blocks.flatMap(b=>b.items.flatMap(it=>it.type?it.ex.map((e,j)=>({k:it.id+'_'+j,ex:e.ex})):[{k:it.id,ex:it.ex}]));
-function bstat(b){let t=0,n=0;const c=(k,p)=>{const s=ui.sess[k];t+=s?s.length:p;n+=s?s.filter(x=>x.done).length:0};b.items.forEach(it=>it.type?it.ex.forEach((e,j)=>c(it.id+'_'+j,it.rounds)):c(it.id,it.sets));return[n,t]}
+function bstat(b){let t=0,n=0;const c=(k,p)=>{const s=ui.sess[k];t+=s?s.length:p;n+=s?s.filter(x=>x.done).length:0};b.items.forEach(it=>it.type?it.ex.forEach((e,j)=>c(it.id+'_'+j,e.sets||it.rounds)):c(it.id,it.sets));return[n,t]}
 function vBlocks(d){
   let h='';
   d.blocks.forEach(b=>{const[n,t]=bstat(b),ne=b.items.reduce((a,it)=>a+(it.type?it.ex.length:1),0);h+=`<section class="card${t&&n===t?' cmp':''}"><div class="ch"><div><h3>${t&&n===t?'<span class="ck" aria-hidden="true">✓</span> ':''}${esc(b.name)}</h3><p class="m">${ne} ${ne===1?'esercizio':'esercizi'}, serie fatte ${n} su ${t}${t&&n===t?', completato':''}</p></div><button class="btn sm" data-a="blk" data-id="${b.id}">Apri</button></div>`+(ui.edit?`<div class="row"><label class="lb">Nome del blocco<input class="in" data-in="bname" data-id="${b.id}" value="${esc(b.name)}"></label><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mvb" data-id="${b.id}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="delblk" data-id="${b.id}">${ui.cf==='delblk:'+b.id?'Conferma':'Elimina'}</button></div>`:'')+'</section>'});
@@ -144,18 +144,18 @@ function vBlocks(d){
 function vGroup(it,i){
   const T={superset:'Superset',triset:'Triset',circuito:'Circuito'}[it.type]||'Gruppo',exs=it.ex.map(e=>exOf(e.ex)),nm=j=>esc((exs[j]||{}).name||'?');
   const gd=it.ex.every((e,j)=>(ui.sess[it.id+'_'+j]||[]).length&&ui.sess[it.id+'_'+j].every(s=>s.done));
-  let h=`<section class="card${gd?' cmp':''}"><div class="ch"><div><h3>${gd?'<span class="ck" aria-hidden="true">✓</span> ':''}${T}</h3><p class="m">${it.rounds} ${it.rounds===1?'giro':'giri'}${it.rest?', pausa '+esc(it.rest):''}: ${it.ex.map((e,j)=>nm(j)).join(' + ')}</p></div></div>`;
+  let h=`<section class="card${gd?' cmp':''}"><div class="ch"><div><h3>${gd?'<span class="ck" aria-hidden="true">✓</span> ':''}${T}</h3><p class="m">${it.ex.map((e,j)=>nm(j)+' '+(e.sets||it.rounds)+'×'+esc(e.reps)).join(' + ')}${it.rest?', pausa '+esc(it.rest):''}</p></div></div>`;
   if(exs.some(x=>x&&x.id===ui.vid))h+=vid(exs.find(x=>x&&x.id===ui.vid));
-  it.ex.forEach((e,j)=>{const k=it.id+'_'+j,l=exs[j]&&lastLog(exs[j].id);if(!ui.sess[k])ui.sess[k]=Array.from({length:it.rounds},()=>({kg:l?l.sets[0].kg:'',reps:e.reps,done:false}))});
+  it.ex.forEach((e,j)=>{const k=it.id+'_'+j,l=exs[j]&&lastLog(exs[j].id);if(!ui.sess[k])ui.sess[k]=Array.from({length:e.sets||it.rounds},()=>({kg:l?l.sets[0].kg:'',reps:e.reps,done:false}))});
   if(ui.edit){
-    h+=`<div class="row"><label class="lb">Giri<input class="in n" type="number" min="1" max="12" data-in="grounds" data-i="${i}" value="${it.rounds}"></label><label class="lb">Pausa tra i giri<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${exOpts(e.ex)}</select><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
+    h+=`<div class="row"><label class="lb">Pausa tra i giri<input class="in" data-in="rest" data-i="${i}" value="${esc(it.rest||'')}" placeholder="es. 90 sec"></label></div>`+it.ex.map((e,j)=>`<div class="row"><select class="in" style="flex:2;min-width:120px" data-in="grepl" data-i="${i}" data-j="${j}" aria-label="Esercizio ${j+1}">${exOpts(e.ex)}</select><label class="lb">Serie<input class="in n" type="number" min="1" max="12" data-in="gsets" data-i="${i}" data-j="${j}" value="${e.sets||it.rounds}"></label><label class="lb">Ripetizioni<input class="in" data-in="greps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" placeholder="es. 8, 30 sec, 20 m"></label><label class="nl" style="flex-basis:100%">Note di esecuzione per il cliente<textarea class="in note" rows="2" data-in="tn" data-i="${i}" data-j="${j}">${esc(e.tn||'')}</textarea></label><div style="flex-basis:100%">${cnBox(it.id+'_'+j)}</div></div>`).join('')+`<div class="row"><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="-1" aria-label="Sposta su">Su</button><button class="btn ghost sm" data-a="mv" data-i="${i}" data-d="1" aria-label="Sposta giù">Giù</button><button class="btn ghost sm" data-a="ungrp" data-i="${i}">Separa</button><button class="btn ghost sm" data-a="rmitem" data-i="${i}">Rimuovi</button></div>`;
   }else{
     it.ex.forEach((e,j)=>{h+=noteField(it.id+'_'+j,'Le tue note: '+(exs[j]||{}).name)});
-    for(let r=0;r<ui.sess[it.id+'_0'].length;r++){
+    const mr=Math.max(...it.ex.map((e,j)=>ui.sess[it.id+'_'+j].length));for(let r=0;r<mr;r++){
       h+=`<p class="m" style="margin:10px 0 0"><strong>Giro ${r+1}</strong></p>`;
       it.ex.forEach((e,j)=>{const k=it.id+'_'+j,s=ui.sess[k][r];if(!s)return;h+=`<div class="set gs${s.done?' done':''}"><span class="sn">${exs[j]&&exs[j].video?`<button class="nm" data-a="vid" data-id="${exs[j].id}">${nm(j)}</button>`:nm(j)}</span><input class="in n" inputmode="decimal" data-in="kg" data-k="${k}" data-j="${r}" value="${esc(s.kg)}" aria-label="Chili, ${nm(j)}, giro ${r+1}"><span>kg</span><input class="in n" data-in="rp" data-k="${k}" data-j="${r}" value="${esc(s.reps)}" aria-label="Ripetizioni, ${nm(j)}, giro ${r+1}"><span>rip</span><button class="ok" data-a="done" data-k="${k}" data-j="${r}" aria-pressed="${s.done}">${s.done?'Fatta':'Segna'}</button></div>`});
     }
-    h+=`<div class="row"><button class="btn ghost sm" data-a="addround" data-i="${i}">+ Aggiungi giro</button>${ui.sess[it.id+'_0'].length>1?`<button class="btn ghost sm" data-a="rmround" data-i="${i}">Togli l’ultimo</button>`:''}</div>`;
+    h+='<div class="row">'+it.ex.map((e,j)=>{const k=it.id+'_'+j;return `<button class="btn ghost sm" data-a="addset" data-k="${k}">+ Serie: ${nm(j)}</button>`+(ui.sess[k].length>1?`<button class="btn ghost sm" data-a="rmset" data-k="${k}">Togli serie: ${nm(j)}</button>`:'')}).join('')+'</div>';
     it.ex.forEach((e,j)=>{h+=tnBox(e.tn,(exs[j]||{}).name)});
     
   }
@@ -323,9 +323,9 @@ function act(d){
     case'mkgrp':{
       const B=curBlk(),sel=B.items.filter(x=>!x.type&&ui.chk[x.id]),need={superset:2,triset:3}[d.t];
       if(need?sel.length!==need:sel.length<3){ui.msg=need?`Per un ${d.t} spunta esattamente ${need} esercizi`:'Per un circuito spunta almeno 3 esercizi';break}
-      const g={id:uid(),type:d.t,rounds:Math.max(...sel.map(x=>x.sets)),ex:sel.map(x=>({ex:x.ex,reps:x.reps,tn:x.tn||''}))},at=B.items.indexOf(sel[0]);
+      const g={id:uid(),type:d.t,rounds:Math.max(...sel.map(x=>x.sets)),ex:sel.map(x=>({ex:x.ex,sets:x.sets,reps:x.reps,tn:x.tn||''}))},at=B.items.indexOf(sel[0]);
       B.items=B.items.filter(x=>!sel.includes(x));B.items.splice(at,0,g);ui.chk={};ui.sess={};save();break}
-    case'ungrp':{const B=curBlk(),g=B.items[+d.i];B.items.splice(+d.i,1,...g.ex.map(e=>({id:uid(),ex:e.ex,sets:g.rounds,reps:e.reps,tn:e.tn||''})));ui.sess={};save();break}
+    case'ungrp':{const B=curBlk(),g=B.items[+d.i];B.items.splice(+d.i,1,...g.ex.map(e=>({id:uid(),ex:e.ex,sets:e.sets||g.rounds,reps:e.reps,tn:e.tn||''})));ui.sess={};save();break}
     case'addround':{const g=curBlk().items[+d.i];g.ex.forEach((e,j)=>{const s=ui.sess[g.id+'_'+j],l=s[s.length-1];s.push({kg:l.kg,reps:l.reps,done:false})});break}
     case'rmround':{const g=curBlk().items[+d.i];if(ui.sess[g.id+'_0'].length>1)g.ex.forEach((e,j)=>ui.sess[g.id+'_'+j].pop());break}
     case'swap':ui.pick=ui.pick===d.k?null:d.k;break;
@@ -396,7 +396,7 @@ document.addEventListener('input',e=>{
   else if(d.in==='shared'){S.shared=t.checked;save()}
   else if(d.in==='chk')ui.chk[d.id]=t.checked;
   else if(d.in==='bname'){const b=day.blocks.find(x=>x.id===d.id);if(b){b.name=t.value;save()}}
-  else if(d.in==='grounds'){curBlk().items[+d.i].rounds=Math.max(1,Math.min(12,parseInt(t.value)||1));ui.sess={};save()}
+  else if(d.in==='gsets'){const g=curBlk().items[+d.i];g.ex[+d.j].sets=Math.max(1,Math.min(12,parseInt(t.value)||1));g.rounds=Math.max(...g.ex.map(e=>e.sets||1));ui.sess={};save()}
   else if(d.in==='greps'){curBlk().items[+d.i].ex[+d.j].reps=t.value;ui.sess={};save()}
 });
 
@@ -451,14 +451,14 @@ const printBtn=s=>`<div class="row"><button class="btn ghost" data-a="print" dat
 function printHTML(days,ph){
   const nm=id=>esc((exOf(id)||{}).name||'?'),who=esc(isSelf()?me.name:(view?view.name:''));
   return days.map(d=>{
-    const all=d.blocks.flatMap(b=>b.items.map(it=>it.type?it.rounds:it.sets)),ms=Math.min(10,Math.max(4,...all));
+    const all=d.blocks.flatMap(b=>b.items.map(it=>it.type?Math.max(...it.ex.map(e=>e.sets||it.rounds)):it.sets)),ms=Math.min(10,Math.max(4,...all));
     const cells=n=>Array.from({length:ms},(_,i)=>`<td class="${i<n?'bx':'xx'}"></td>`).join('');
     let gi=0;
     const blocks=d.blocks.map(b=>{
       const rows=b.items.map(it=>{
         if(!it.type)return `<tr><td class="n">${nm(it.ex)}</td><td class="c">${it.sets} × ${esc(it.reps)}</td><td class="c">${esc(it.rest||'')}</td>${cells(it.sets)}<td class="t">${esc(it.tn||'')}</td></tr>`;
         const L=String.fromCharCode(65+gi++),T={superset:'Superset',triset:'Triset',circuito:'Circuito'}[it.type]||'Gruppo';
-        return `<tr class="g"><td colspan="${ms+4}">${L}: ${T}, ${it.rounds} ${it.rounds===1?'giro':'giri'}${it.rest?', pausa '+esc(it.rest):''}</td></tr>`+it.ex.map((e,j)=>`<tr><td class="n">${L}${j+1}&nbsp; ${nm(e.ex)}</td><td class="c">${esc(e.reps)}</td><td class="c"></td>${cells(it.rounds)}<td class="t">${esc(e.tn||'')}</td></tr>`).join('');
+        return `<tr class="g"><td colspan="${ms+4}">${L}: ${T}${it.rest?', pausa '+esc(it.rest):''}</td></tr>`+it.ex.map((e,j)=>`<tr><td class="n">${L}${j+1}&nbsp; ${nm(e.ex)}</td><td class="c">${e.sets||it.rounds} × ${esc(e.reps)}</td><td class="c"></td>${cells(e.sets||it.rounds)}<td class="t">${esc(e.tn||'')}</td></tr>`).join('');
       }).join('');
       return `<section class="pb"><h3>${esc(b.name)}</h3><table><tr><th class="n">Esercizio</th><th class="c">Serie × rip</th><th class="c">Pausa</th>${Array.from({length:ms},(_,i)=>`<th class="k">${i+1}</th>`).join('')}<th class="t">Note del trainer</th></tr>${rows||`<tr><td colspan="${ms+4}">Nessun esercizio</td></tr>`}</table></section>`;
     }).join('');
