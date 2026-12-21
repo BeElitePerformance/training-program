@@ -14,7 +14,8 @@
 :root[data-theme="dark"]{--bg:#0E1318;--sf:#171E25;--ink:#EEF1F4;--mut:#93A0AB;--ln:#2A343D;--ac:#14E0B8;--acx:#04201C;--acd:#14E0B8;--ok:#4CC38F;--okx:#04201C;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:16px}
+body.tmon{padding-bottom:96px}
 #app{max-width:560px;margin:0 auto;padding:16px}
 h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;margin:0;letter-spacing:.01em}
 h1{font-size:40px;line-height:1}
@@ -108,7 +109,7 @@ html,body{background:#fff!important;padding:0!important;color:#000}
 </head>
 <body>
 <div id="app"></div>
-<div id="tm" role="group" aria-label="Timer di recupero"><span style="color:var(--mut)">Recupero</span><button class="btn ghost sm" data-t="60">60 s</button><button class="btn ghost sm" data-t="90">90 s</button><button class="btn ghost sm" data-t="120">2 min</button><span id="tl" aria-live="off">0:00</span></div>
+<div id="tm" style="display:none" role="group" aria-label="Timer di recupero"><span style="color:var(--mut)">Recupero</span><button class="btn ghost sm" data-t="60">60 s</button><button class="btn ghost sm" data-t="90">90 s</button><button class="btn ghost sm" data-t="120">2 min</button><span id="tl" aria-live="off">0:00</span></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -316,7 +317,9 @@ function vBody(){
   else h+='<p class="empty">Nessuna foto. Scatta la prima per confrontarla in futuro.</p>';
   return h+'</section>';
 }
+function syncTm(){const on=!!(me.u&&ui.tab==='w'&&ui.blk&&!ui.edit&&!ui.pp&&curBlk());const t=document.getElementById('tm');if(t)t.style.display=on?'flex':'none';document.body.classList.toggle('tmon',on)}
 function render(){
+  syncTm();
   if(!me.u){drawAuth();return}
   $('#app').innerHTML=`<div class="top"><img class="logo" src="${LOGO}" alt="Fitness & Be Elite Sport Performance"><span style="flex:1"></span><button class="btn ghost sm" data-a="logout">Esci</button>${ui.tab==='w'&&S.plan.length&&me.trainer&&isSelf()?`<button class="btn ghost sm" data-a="edit">${ui.edit?'Fine modifica':'Modifica programma'}</button>`:''}</div>
   <nav class="tabs">${TABS().map(t=>`<button class="tab${ui.tab===t[0]?' on':''}" data-a="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</nav>
